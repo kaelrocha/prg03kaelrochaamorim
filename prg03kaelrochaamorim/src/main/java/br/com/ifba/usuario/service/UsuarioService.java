@@ -23,6 +23,9 @@ public class UsuarioService implements UsuarioIService {
         if (vazio(usuario.getSenha())) {
             throw new UsuarioInvalidoException("A senha é obrigatória no cadastro.");
         }
+        if (dao.existsByLogin(usuario.getLogin())) {
+            throw new UsuarioInvalidoException("O login já está em uso.");
+        }
         normalizar(usuario);
         dao.save(usuario);
     }
