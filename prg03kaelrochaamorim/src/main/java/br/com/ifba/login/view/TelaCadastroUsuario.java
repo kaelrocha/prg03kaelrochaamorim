@@ -4,6 +4,7 @@
  */
 package br.com.ifba.login.view;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.ObjectProvider;
@@ -24,11 +25,11 @@ import br.com.ifba.usuario.entity.RepositorioUsuarioEmMemoria;
  * @author milar
  */
 @Component
+@Slf4j
 @Scope("prototype")
 public class TelaCadastroUsuario extends javax.swing.JFrame {
     
     private final ObjectProvider<TelaLogin> logins;
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastroUsuario.class.getName());
     private final RepositorioUsuarioEmMemoria repositorio = new RepositorioUsuarioEmMemoria();
 
     /**
@@ -318,7 +319,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
                 }
             }
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            log.error("Falha ao configurar a aparência: {}", ex.getClass().getSimpleName());
         }
         //</editor-fold>
 
