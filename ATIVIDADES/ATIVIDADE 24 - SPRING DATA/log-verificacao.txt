@@ -1,0 +1,6 @@
+2026-12-02T14:49:38.959-03:00 DEBUG 13356 --- [main] b.c.ifba.usuario.service.UsuarioService  : Cadastro validado; verificando disponibilidade do login.
+2026-12-02T14:49:39.426-03:00  INFO 13356 --- [main] b.c.ifba.usuario.service.UsuarioService  : Usuário cadastrado com ID 1.
+2026-12-02T14:49:39.430-03:00 DEBUG 13356 --- [main] b.c.ifba.usuario.service.UsuarioService  : Cadastro validado; verificando disponibilidade do login.
+2026-12-02T14:49:39.433-03:00  WARN 13356 --- [main] b.c.ifba.usuario.service.UsuarioService  : Cadastro recusado: login já em uso.
+2026-12-02T14:49:39.434-03:00 DEBUG 13356 --- [main] b.c.ifba.usuario.service.UsuarioService  : Cadastro validado; verificando disponibilidade do login.
+2026-12-02T14:49:39.464-03:00 ERROR 13356 --- [main] b.c.i.u.r.UsuarioRepositoryAdapter       : Falha ao salvar usuário (DataIntegrityViolationException).
