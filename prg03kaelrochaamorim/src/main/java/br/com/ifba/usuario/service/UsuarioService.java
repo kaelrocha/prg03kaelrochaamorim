@@ -1,5 +1,7 @@
 package br.com.ifba.usuario.service;
 
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import br.com.ifba.usuario.dao.UsuarioIDao;
@@ -8,14 +10,11 @@ import br.com.ifba.usuario.exception.UsuarioInvalidoException;
 import java.util.List;
 
 @Service
+@Slf4j
+@RequiredArgsConstructor
 public class UsuarioService implements UsuarioIService {
 
     private final UsuarioIDao dao;
-
-    // o DAO chega pelo construtor
-    public UsuarioService(UsuarioIDao dao) {
-        this.dao = dao;
-    }
 
     @Override
     public void save(Usuario usuario) {
@@ -23,11 +22,14 @@ public class UsuarioService implements UsuarioIService {
         if (vazio(usuario.getSenha())) {
             throw new UsuarioInvalidoException("A senha é obrigatória no cadastro.");
         }
+        log.debug("Cadastro validado; verificando disponibilidade do login.");
         if (dao.existsByLogin(usuario.getLogin())) {
+            log.warn("Cadastro recusado: login já em uso.");
             throw new UsuarioInvalidoException("O login já está em uso.");
         }
         normalizar(usuario);
         dao.save(usuario);
+        log.info("Usuário cadastrado com ID {}.", usuario.getId());
     }
 
     @Override

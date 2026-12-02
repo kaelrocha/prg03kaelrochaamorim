@@ -6,10 +6,12 @@ import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
 import java.util.List;
 import java.util.function.Supplier;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Component;
 
 @Component
+@Slf4j
 public class UsuarioRepositoryAdapter implements UsuarioIDao {
 
     private final UsuarioRepository repository;
@@ -67,6 +69,7 @@ public class UsuarioRepositoryAdapter implements UsuarioIDao {
         try {
             return acao.get();
         } catch (DataAccessException ex) {
+            log.error("Falha ao {} ({}).", operacao, ex.getClass().getSimpleName());
             throw new PersistenciaException(operacao, ex);
         }
     }

@@ -1,5 +1,6 @@
 package br.com.ifba.login.view;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.ObjectProvider;
@@ -25,12 +26,12 @@ import br.com.ifba.usuario.entity.Usuario;
  */
 
 @Component
+@Slf4j
 @Scope("prototype")
 public class TelaLogin extends javax.swing.JFrame {
     
     
     private final ObjectProvider<TelaCadastroUsuario> cadastros;
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaLogin.class.getName());
 
     /**
      * Creates new form TelaLogin
@@ -193,8 +194,8 @@ public class TelaLogin extends javax.swing.JFrame {
     int danoGuerreiro = br.com.ifba.personagem.entity.PersonagemService.processarDano(guerreiro);
     int danoMago = br.com.ifba.personagem.entity.PersonagemService.processarDano(mago);
 
-    System.out.println("Dano do guerreiro: " + danoGuerreiro);
-    System.out.println("Dano do mago: " + danoMago);
+    log.info("Dano do guerreiro: {}", danoGuerreiro);
+    log.info("Dano do mago: {}", danoMago);
     // ---- fim da demonstração ----
 
     /* Set the Nimbus look and feel */
@@ -212,7 +213,7 @@ public class TelaLogin extends javax.swing.JFrame {
                 }
             }
         } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
+            log.error("Falha ao configurar a aparência: {}", ex.getClass().getSimpleName());
         }
         //</editor-fold>
 
