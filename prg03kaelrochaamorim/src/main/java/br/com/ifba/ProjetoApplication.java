@@ -14,7 +14,7 @@ public class ProjetoApplication {
         abrirTela(TelaLogin.class, args);
     }
 
-    static void abrirTela(Class<? extends JFrame> tipoTela, String[] args) {
+    public static void abrirTela(Class<? extends JFrame> tipoTela, String[] args) {
         ConfigurableApplicationContext contexto =
                 new SpringApplicationBuilder(ProjetoApplication.class)
                         .headless(false)

@@ -7,6 +7,8 @@ import org.springframework.stereotype.Service;
 import br.com.ifba.usuario.dao.UsuarioIDao;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.exception.UsuarioInvalidoException;
+import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
+import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
 
 @Service
@@ -30,6 +32,40 @@ public class UsuarioService implements UsuarioIService {
         normalizar(usuario);
         dao.save(usuario);
         log.info("Usuário cadastrado com ID {}.", usuario.getId());
+    }
+
+    @Override
+    public void cadastrar(Usuario usuario, String confirmarSenha) {
+        if (!ValidadorUsuario.camposPreenchidos(usuario.getNome(), usuario.getCpf(),
+                usuario.getDataNascimento(), usuario.getTelefone(), usuario.getEmail(),
+                usuario.getLogin(), usuario.getSenha(), confirmarSenha)) {
+            throw new UsuarioInvalidoException("Preencha todos os campos.");
+        }
+        if (!ValidadorUsuario.cpfValido(usuario.getCpf())) {
+            throw new UsuarioInvalidoException("CPF inválido.");
+        }
+        if (!ValidadorUsuario.senhaForte(usuario.getSenha())) {
+            throw new UsuarioInvalidoException("Senha muito fraca.");
+        }
+        if (!ValidadorUsuario.senhasCoincidem(usuario.getSenha(), confirmarSenha)) {
+            throw new UsuarioInvalidoException("As senhas não coincidem.");
+        }
+        if (ValidadorUsuario.contemPalavraProibida(usuario.getLogin())) {
+            throw new UsuarioInvalidoException("Login contém palavra não permitida.");
+        }
+        save(usuario);
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        if (vazio(login) || vazio(senha)) {
+            return false;
+        }
+        try {
+            return dao.findByLogin(login).autenticar(login, senha);
+        } catch (UsuarioNaoEncontradoException ex) {
+            return false;
+        }
     }
 
     @Override
