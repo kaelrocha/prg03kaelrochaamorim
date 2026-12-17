@@ -2,6 +2,8 @@
 
 Projeto para a conclusão da matéria de POO do Curso de ADS do IFBA
 
+[Diagrama de classes do RPG](DIAGRAMA.md)
+
 ## Executar no NetBeans
 
 Abra o módulo `prg03kaelrochaamorim` e use **Run Project**. O NetBeans executa `ProjetoApplication` e abre o login. Para abrir a listagem de usuários diretamente, execute `Main.java` com **Run File**.
