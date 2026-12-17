@@ -1,6 +1,14 @@
 package br.com.ifba.personagem.entity;
 
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Entity;
+
+@Entity
+@DiscriminatorValue("MAGO")
 public class Mago extends Personagem {
+
+    protected Mago() {
+    }
 
     public Mago(String nome) {
         super(nome);
