@@ -4,22 +4,21 @@
  */
 package br.com.ifba.login.view;
 
+import br.com.ifba.ProjetoApplication;
+import br.com.ifba.infrastructure.exception.PersistenciaException;
+import br.com.ifba.usuario.controller.UsuarioIController;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
-
-//Importar o Validador de usuario
-import br.com.ifba.usuario.validar.ValidadorUsuario;
 
 //Pacote de telas de Sucesso e erro
 import javax.swing.JOptionPane;
 
 //Importa salvar conteudo de cadastro
 import br.com.ifba.usuario.entity.Usuario;
+import br.com.ifba.usuario.exception.UsuarioInvalidoException;
 
-import br.com.ifba.usuario.entity.RepositorioUsuarioEmMemoria;
 /**
  *
  * @author milar
@@ -30,17 +29,11 @@ import br.com.ifba.usuario.entity.RepositorioUsuarioEmMemoria;
 public class TelaCadastroUsuario extends javax.swing.JFrame {
     
     private final ObjectProvider<TelaLogin> logins;
-    private final RepositorioUsuarioEmMemoria repositorio = new RepositorioUsuarioEmMemoria();
 
-    /**
-     * Creates new form TelaCadastroUsuario
-     */
-    public TelaCadastroUsuario() {
-        this(null);
-    }
+    private final UsuarioIController controller;
 
-    @Autowired
-    public TelaCadastroUsuario(ObjectProvider<TelaLogin> logins) {
+    public TelaCadastroUsuario(ObjectProvider<TelaLogin> logins, UsuarioIController controller) {
+        this.controller = controller;
         this.logins = logins;
         initComponents();
     }
@@ -238,56 +231,25 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCancelarCadastroActionPerformed
 
     private void btnCadastrarMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCadastrarMouseClicked
-// gerado automaticamente pelo NetBeans acima desta linha, não mexa
+        Usuario usuario = new Usuario();
+        usuario.setNome(txtNomeCompleto.getText());
+        usuario.setCpf(txtCpf.getText());
+        usuario.setGenero((String) jComboBox1.getSelectedItem());
+        usuario.setDataNascimento(txtDataNascimento.getText());
+        usuario.setTelefone(txtTelefone.getText());
+        usuario.setEmail(txtEmail.getText());
+        usuario.setLogin(txtLoginCadastro.getText());
+        usuario.setSenha(new String(txtSenhaCadastro.getPassword()));
 
-    // 1. instancia o objeto de dominio
-    Usuario usuario = new Usuario();
-    
-    // 2. captura e preenche cada atributo
-    usuario.setNome(txtNomeCompleto.getText());
-    usuario.setCpf(txtCpf.getText());
-    usuario.setGenero(jComboBox1.getSelectedItem().toString());
-    usuario.setDataNascimento(txtDataNascimento.getText());
-    usuario.setTelefone(txtTelefone.getText());
-    usuario.setEmail(txtEmail.getText());
-    usuario.setLogin(txtLoginCadastro.getText());
-    usuario.setSenha(new String(txtSenhaCadastro.getPassword()));
-    
-    String confirmarSenha = new String(txtConfirmarSenha.getPassword());
-
-    if (!ValidadorUsuario.camposPreenchidos(usuario.getNome(), usuario.getCpf(),
-            usuario.getDataNascimento(), usuario.getTelefone(), usuario.getEmail(),
-            usuario.getLogin(), usuario.getSenha(), confirmarSenha)) {
-        JOptionPane.showMessageDialog(this, "Preencha todos os campos.", "Erro", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    if (!ValidadorUsuario.cpfValido(usuario.getCpf())) {
-        JOptionPane.showMessageDialog(this, "CPF inválido.", "Erro", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    if (!ValidadorUsuario.senhaForte(usuario.getSenha())) {
-        JOptionPane.showMessageDialog(this, "Senha muito fraca.", "Erro", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    if (!ValidadorUsuario.senhasCoincidem(usuario.getSenha(), confirmarSenha)) {
-        JOptionPane.showMessageDialog(this, "As senhas não coincidem.", "Erro", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    if (ValidadorUsuario.contemPalavraProibida(usuario.getLogin())) {
-        JOptionPane.showMessageDialog(this, "Login contém palavra não permitida", "Erro", JOptionPane.ERROR_MESSAGE);
-        return;
-    }
-
-    try {
-        repositorio.cadastrar(usuario);
-        exibirMensagemSucesso(usuario);
-    } catch (IllegalArgumentException e) {
-        JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
-    }
+        try {
+            controller.cadastrar(usuario, new String(txtConfirmarSenha.getPassword()));
+            exibirMensagemSucesso(usuario);
+        } catch (UsuarioInvalidoException ex) {
+            JOptionPane.showMessageDialog(this, ex.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        } catch (PersistenciaException ex) {
+            JOptionPane.showMessageDialog(this, "Não foi possível salvar o cadastro.",
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnCadastrarMouseClicked
 
     private void btnCancelarCadastroMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_btnCancelarCadastroMouseClicked
@@ -297,7 +259,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
     this.dispose();
 
     // abre a tela de login
-    TelaLogin telaLogin = logins == null ? new TelaLogin() : logins.getObject();
+    TelaLogin telaLogin = logins.getObject();
     telaLogin.setVisible(true);
     
     }//GEN-LAST:event_btnCancelarCadastroMouseClicked
@@ -324,7 +286,7 @@ public class TelaCadastroUsuario extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaCadastroUsuario().setVisible(true));
+        ProjetoApplication.abrirTela(TelaCadastroUsuario.class, args);
     }
 
 // ===================================================================

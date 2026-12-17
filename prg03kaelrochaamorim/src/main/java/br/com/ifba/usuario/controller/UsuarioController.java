@@ -19,6 +19,16 @@ public class UsuarioController implements UsuarioIController {
     }
 
     @Override
+    public void cadastrar(Usuario usuario, String confirmarSenha) {
+        service.cadastrar(usuario, confirmarSenha);
+    }
+
+    @Override
+    public boolean autenticar(String login, String senha) {
+        return service.autenticar(login, senha);
+    }
+
+    @Override
     public Usuario update(Usuario usuario) {
         return service.update(usuario);
     }

@@ -1,19 +1,15 @@
 package br.com.ifba.login.view;
 
+import br.com.ifba.ProjetoApplication;
+import br.com.ifba.infrastructure.exception.PersistenciaException;
+import br.com.ifba.usuario.controller.UsuarioIController;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
-
-//Importa a classe Usuario
-import br.com.ifba.usuario.entity.Usuario;
 
 //Pacote de telas de Sucesso e erro
 import javax.swing.JOptionPane;
-
-//Importa a classe Usuario
-import br.com.ifba.usuario.entity.Usuario;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -33,15 +29,10 @@ public class TelaLogin extends javax.swing.JFrame {
     
     private final ObjectProvider<TelaCadastroUsuario> cadastros;
 
-    /**
-     * Creates new form TelaLogin
-     */
-    public TelaLogin() {
-        this(null);
-    }
+    private final UsuarioIController controller;
 
-    @Autowired
-    public TelaLogin(ObjectProvider<TelaCadastroUsuario> cadastros) {
+    public TelaLogin(ObjectProvider<TelaCadastroUsuario> cadastros, UsuarioIController controller) {
+        this.controller = controller;
         this.cadastros = cadastros;
         initComponents();
     }
@@ -152,30 +143,23 @@ public class TelaLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_txtSenhaActionPerformed
 
     private void btnEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntrarActionPerformed
-
-// 1. instancia o objeto de dominio
-   String loginDigitado = txtLogin.getText();
-    String senhaDigitada = new String(txtSenha.getPassword());
-
-    Usuario usuario = new Usuario();
-    usuario.setLogin("admin");
-    usuario.setSenha("1234");
-
-    boolean acessoLiberado = usuario.autenticar(loginDigitado, senhaDigitada);
-
-    if (acessoLiberado) {
-        lblResultado.setText("Acesso liberado!");
-        JOptionPane.showMessageDialog(this, "Acesso liberado!");
-    } else {
-        lblResultado.setText("Acesso negado!");
-        JOptionPane.showMessageDialog(this, "Acesso negado!");
-    }
- 
+        String mensagem;
+        try {
+            boolean acessoLiberado = controller.autenticar(
+                    txtLogin.getText(), new String(txtSenha.getPassword()));
+            mensagem = acessoLiberado ? "Acesso liberado!" : "Acesso negado!";
+        } catch (PersistenciaException ex) {
+            mensagem = "Não foi possível verificar o login. Tente novamente.";
+        } finally {
+            txtSenha.setText("");
+        }
+        lblResultado.setText(mensagem);
+        JOptionPane.showMessageDialog(this, mensagem);
     }//GEN-LAST:event_btnEntrarActionPerformed
 
     private void jLabel1MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel1MouseClicked
  // Vai pra tela de cadastro ao clicar no link 
-    TelaCadastroUsuario telaCadastro = cadastros == null ? new TelaCadastroUsuario() : cadastros.getObject();
+    TelaCadastroUsuario telaCadastro = cadastros.getObject();
     telaCadastro.setVisible(true); 
     this.dispose();
     }//GEN-LAST:event_jLabel1MouseClicked
@@ -184,22 +168,6 @@ public class TelaLogin extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        // ---- Task 03: demonstração de polimorfismo ----
-    br.com.ifba.personagem.entity.Personagem guerreiro = new br.com.ifba.personagem.entity.Guerreiro("Thalor");
-    guerreiro.setNivel(2);
-
-    br.com.ifba.personagem.entity.Personagem mago = new br.com.ifba.personagem.entity.Mago("Elyria");
-    mago.setNivel(2);
-
-    int danoGuerreiro = br.com.ifba.personagem.entity.PersonagemService.processarDano(guerreiro);
-    int danoMago = br.com.ifba.personagem.entity.PersonagemService.processarDano(mago);
-
-    log.info("Dano do guerreiro: {}", danoGuerreiro);
-    log.info("Dano do mago: {}", danoMago);
-    // ---- fim da demonstração ----
-
-    /* Set the Nimbus look and feel */
-        
         /* Set the Nimbus look and feel */
         //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
         /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
@@ -218,7 +186,7 @@ public class TelaLogin extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaLogin().setVisible(true));
+        ProjetoApplication.abrirTela(TelaLogin.class, args);
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
