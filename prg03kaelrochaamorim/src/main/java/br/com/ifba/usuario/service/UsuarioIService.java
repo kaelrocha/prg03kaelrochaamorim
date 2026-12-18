@@ -2,6 +2,7 @@ package br.com.ifba.usuario.service;
 
 import br.com.ifba.usuario.entity.Usuario;
 import java.util.List;
+import java.util.Optional;
 
 public interface UsuarioIService {
 
@@ -10,6 +11,7 @@ public interface UsuarioIService {
     void cadastrar(Usuario usuario, String confirmarSenha);
 
     boolean autenticar(String login, String senha);
+    Optional<String> nomeUsuarioAutenticado(String login, String senha);
 
     Usuario update(Usuario usuario);
 

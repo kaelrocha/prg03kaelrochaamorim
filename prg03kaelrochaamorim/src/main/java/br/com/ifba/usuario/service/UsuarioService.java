@@ -10,6 +10,7 @@ import br.com.ifba.usuario.exception.UsuarioInvalidoException;
 import br.com.ifba.usuario.exception.UsuarioNaoEncontradoException;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Slf4j
@@ -58,14 +59,23 @@ public class UsuarioService implements UsuarioIService {
 
     @Override
     public boolean autenticar(String login, String senha) {
+        return nomeUsuarioAutenticado(login, senha).isPresent();
+    }
+
+    @Override
+    public Optional<String> nomeUsuarioAutenticado(String login, String senha) {
         if (vazio(login) || vazio(senha)) {
-            return false;
+            return Optional.empty();
         }
         try {
-            return dao.findByLogin(login).autenticar(login, senha);
+            Usuario usuario = dao.findByLogin(login);
+            if (usuario.autenticar(login, senha)) {
+                return Optional.of(vazio(usuario.getNome()) ? login : usuario.getNome());
+            }
         } catch (UsuarioNaoEncontradoException ex) {
-            return false;
+            return Optional.empty();
         }
+        return Optional.empty();
     }
 
     @Override

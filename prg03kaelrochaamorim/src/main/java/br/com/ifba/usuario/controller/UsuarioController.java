@@ -6,6 +6,7 @@ import org.springframework.stereotype.Controller;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.service.UsuarioIService;
 import java.util.List;
+import java.util.Optional;
 
 @Controller
 @RequiredArgsConstructor
@@ -26,6 +27,11 @@ public class UsuarioController implements UsuarioIController {
     @Override
     public boolean autenticar(String login, String senha) {
         return service.autenticar(login, senha);
+    }
+
+    @Override
+    public Optional<String> nomeUsuarioAutenticado(String login, String senha) {
+        return service.nomeUsuarioAutenticado(login, senha);
     }
 
     @Override
