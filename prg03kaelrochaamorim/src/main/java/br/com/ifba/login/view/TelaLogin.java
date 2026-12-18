@@ -2,6 +2,7 @@ package br.com.ifba.login.view;
 
 import br.com.ifba.ProjetoApplication;
 import br.com.ifba.infrastructure.exception.PersistenciaException;
+import br.com.ifba.personagem.view.TelaPersonagens;
 import br.com.ifba.usuario.controller.UsuarioIController;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Scope;
@@ -143,11 +144,17 @@ public class TelaLogin extends javax.swing.JFrame {
     }//GEN-LAST:event_txtSenhaActionPerformed
 
     private void btnEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntrarActionPerformed
-        String mensagem;
+        String mensagem = "Acesso negado!";
         try {
-            boolean acessoLiberado = controller.autenticar(
+            var nomeUsuario = controller.nomeUsuarioAutenticado(
                     txtLogin.getText(), new String(txtSenha.getPassword()));
-            mensagem = acessoLiberado ? "Acesso liberado!" : "Acesso negado!";
+            if (nomeUsuario.isPresent()) {
+                var telaPersonagens = new TelaPersonagens(nomeUsuario.get());
+                telaPersonagens.setLocationRelativeTo(this);
+                telaPersonagens.setVisible(true);
+                dispose();
+                return;
+            }
         } catch (PersistenciaException ex) {
             mensagem = "Não foi possível verificar o login. Tente novamente.";
         } finally {

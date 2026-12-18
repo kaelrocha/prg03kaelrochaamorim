@@ -5,6 +5,7 @@ import br.com.ifba.usuario.controller.UsuarioIController;
 import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.exception.UsuarioInvalidoException;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,6 +53,8 @@ class UsuarioRepositoryTest {
             assertTrue(controller.autenticar("ana", "123456"));
             assertFalse(controller.autenticar("ana", "654321"));
             assertFalse(controller.autenticar("outro", "123456"));
+            assertEquals(Optional.of("Ana Souza"), controller.nomeUsuarioAutenticado("ana", "123456"));
+            assertTrue(controller.nomeUsuarioAutenticado("ana", "654321").isEmpty());
         }
     }
 
